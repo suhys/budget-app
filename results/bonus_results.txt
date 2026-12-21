@@ -1,0 +1,123 @@
+============================================================
+ 보너스 과제 실행 결과
+============================================================
+
+[보너스 2] FK 깨뜨리기 실제 실행:
+  차단됨 → FOREIGN KEY constraint failed
+
+[SQL]
+SELECT DISTINCT t.title
+FROM track t
+INNER JOIN play_history ph ON t.id = ph.track_id
+ORDER BY t.title;
+[결과]
++-------------+
+| title       |
++-------------+
+| Bass Line   |
+| Breathe     |
+| Deep Dive   |
+| Drop It     |
+| Echo        |
+| Golden Hour |
+| Harmony     |
+| Highway     |
+| Moonlight   |
+| Mountain    |
+| Neon        |
+| Old River   |
+| Seoul Rain  |
+| Silence     |
+| Sunrise     |
+| Together    |
++-------------+
+(16 rows)
+
+[SQL]
+SELECT title
+FROM track
+WHERE id IN (SELECT track_id FROM play_history)
+ORDER BY title;
+[결과]
++-------------+
+| title       |
++-------------+
+| Bass Line   |
+| Breathe     |
+| Deep Dive   |
+| Drop It     |
+| Echo        |
+| Golden Hour |
+| Harmony     |
+| Highway     |
+| Moonlight   |
+| Mountain    |
+| Neon        |
+| Old River   |
+| Seoul Rain  |
+| Silence     |
+| Sunrise     |
+| Together    |
++-------------+
+(16 rows)
+
+[SQL]
+SELECT t.title AS track, ar.name AS artist, COUNT(ph.id) AS plays
+FROM play_history ph
+JOIN track t   ON ph.track_id = t.id
+JOIN album al  ON t.album_id  = al.id
+JOIN artist ar ON al.artist_id = ar.id
+GROUP BY t.id, t.title, ar.name
+ORDER BY plays DESC
+LIMIT 3;
+[결과]
++-----------+------------+-------+
+| track     | artist     | plays |
++-----------+------------+-------+
+| Sunrise   | Aurora Lee | 5     |
+| Drop It   | Nova Beat  | 3     |
+| Moonlight | Luna Sato  | 3     |
++-----------+------------+-------+
+(3 rows)
+
+[SQL]
+SELECT date(played_at) AS day, COUNT(*) AS plays
+FROM play_history
+GROUP BY date(played_at)
+ORDER BY day;
+[결과]
++------------+-------+
+| day        | plays |
++------------+-------+
+| 2024-07-20 | 2     |
+| 2024-07-21 | 3     |
+| 2024-07-22 | 2     |
+| 2024-07-23 | 2     |
+| 2024-07-24 | 2     |
+| 2024-07-25 | 2     |
+| 2024-07-26 | 1     |
+| 2024-07-27 | 2     |
+| 2024-07-28 | 2     |
+| 2024-07-29 | 2     |
+| 2024-07-30 | 3     |
+| 2024-07-31 | 1     |
+| 2024-08-01 | 2     |
+| 2024-08-02 | 2     |
+| 2024-08-03 | 2     |
++------------+-------+
+(15 rows)
+
+[SQL]
+SELECT plan,
+       COUNT(*) AS members,
+       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM member), 1) AS pct
+FROM member
+GROUP BY plan;
+[결과]
++---------+---------+------+
+| plan    | members | pct  |
++---------+---------+------+
+| free    | 5       | 50.0 |
+| premium | 5       | 50.0 |
++---------+---------+------+
+(2 rows)

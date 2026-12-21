@@ -1,0 +1,372 @@
+======================================================================
+ 음악 스트리밍 DB - 쿼리 16개 실행 결과
+ DB: SQLite 3
+======================================================================
+
+----------------------------------------------------------------------
+-- Q1. premium 요금제 회원만 가입일 순으로 조회
+----------------------------------------------------------------------
+[SQL]
+SELECT id, name, email, created_at
+FROM member
+WHERE plan = 'premium'
+ORDER BY created_at;
+[결과]
++----+-------------+---------------------+------------+
+| id | name        | email               | created_at |
++----+-------------+---------------------+------------+
+| 1  | Yuseung Suh | yuseung@example.com | 2024-01-05 |
+| 3  | David Kim   | david@example.com   | 2024-02-20 |
+| 5  | Leo Jung    | leo@example.com     | 2024-03-15 |
+| 7  | Tom Baker   | tom@example.com     | 2024-04-18 |
+| 9  | Chris Ng    | chris@example.com   | 2024-05-22 |
++----+-------------+---------------------+------------+
+(5 rows)
+
+----------------------------------------------------------------------
+-- Q2. 재생시간이 4분(240초) 이상인 긴 곡 조회 (긴 순서)
+----------------------------------------------------------------------
+[SQL]
+SELECT id, title, duration_sec
+FROM track
+WHERE duration_sec >= 240
+ORDER BY duration_sec DESC;
+[결과]
++----+-----------+--------------+
+| id | title     | duration_sec |
++----+-----------+--------------+
+| 16 | Moonlight | 277          |
+| 12 | Mountain  | 268          |
+| 17 | Old River | 260          |
+| 5  | Neon      | 255          |
+| 13 | Echo      | 251          |
+| 20 | Deep Dive | 248          |
+| 11 | Breathe   | 244          |
+| 4  | Highway   | 240          |
++----+-----------+--------------+
+(8 rows)
+
+----------------------------------------------------------------------
+-- Q3. 가장 최근에 발매된 앨범 TOP 5
+----------------------------------------------------------------------
+[SQL]
+SELECT id, title, release_date
+FROM album
+ORDER BY release_date DESC
+LIMIT 5;
+[결과]
++----+--------------+--------------+
+| id | title        | release_date |
++----+--------------+--------------+
+| 10 | Fresh Mint   | 2023-06-18   |
+| 11 | Second Light | 2023-03-10   |
+| 5  | Quiet Room   | 2023-01-15   |
+| 7  | Seoul Nights | 2022-10-30   |
+| 3  | Harmony      | 2022-05-20   |
++----+--------------+--------------+
+(5 rows)
+
+----------------------------------------------------------------------
+-- Q4. 'Aurora Lee' 아티스트처럼 2015년 이후 데뷔한 아티스트 조회
+----------------------------------------------------------------------
+[SQL]
+SELECT name, country, debut_year
+FROM artist
+WHERE debut_year >= 2015
+ORDER BY debut_year;
+[결과]
++--------------+---------+------------+
+| name         | country | debut_year |
++--------------+---------+------------+
+| Aurora Lee   | KR      | 2015       |
+| Jun Park     | KR      | 2016       |
+| Blue Harmony | KR      | 2018       |
+| Mint Garden  | KR      | 2019       |
+| Sora Kim     | KR      | 2020       |
++--------------+---------+------------+
+(5 rows)
+
+----------------------------------------------------------------------
+-- Q5. (INNER JOIN) 곡 - 앨범 - 아티스트를 연결해 "곡별 아티스트/앨범" 목록
+----------------------------------------------------------------------
+[SQL]
+SELECT t.title AS track, al.title AS album, ar.name AS artist
+FROM track t
+INNER JOIN album  al ON t.album_id  = al.id
+INNER JOIN artist ar ON al.artist_id = ar.id
+ORDER BY ar.name, al.title, t.track_no;
+[결과]
++-------------+---------------+-------------------+
+| track       | album         | artist            |
++-------------+---------------+-------------------+
+| Sunrise     | First Light   | Aurora Lee        |
+| Golden Hour | First Light   | Aurora Lee        |
+| First Light | First Light   | Aurora Lee        |
+| Second Sun  | Second Light  | Aurora Lee        |
+| Together    | Harmony       | Blue Harmony      |
+| Harmony     | Harmony       | Blue Harmony      |
+| Mountain    | Valley Echoes | Echo Valley       |
+| Echo        | Valley Echoes | Echo Valley       |
+| Seoul Rain  | Seoul Nights  | Jun Park          |
+| Late Night  | Seoul Nights  | Jun Park          |
+| Moonlight   | Moonlight     | Luna Sato         |
+| Mint Tea    | Fresh Mint    | Mint Garden       |
+| Drop It     | Beat Machine  | Nova Beat         |
+| Bass Line   | Beat Machine  | Nova Beat         |
+| Deep Dive   | Deep Beat     | Nova Beat         |
+| Old River   | Old River     | River Stone       |
+| Silence     | Quiet Room    | Sora Kim          |
+| Breathe     | Quiet Room    | Sora Kim          |
+| Highway     | Night Drive   | The Midnight Keys |
+| Neon        | Night Drive   | The Midnight Keys |
++-------------+---------------+-------------------+
+(20 rows)
+
+----------------------------------------------------------------------
+-- Q6. (INNER JOIN) 재생 기록에 회원 이름과 곡 제목을 붙여 최근 재생 로그 조회
+----------------------------------------------------------------------
+[SQL]
+SELECT ph.played_at, m.name AS member, t.title AS track
+FROM play_history ph
+INNER JOIN member m ON ph.member_id = m.id
+INNER JOIN track  t ON ph.track_id  = t.id
+ORDER BY ph.played_at DESC
+LIMIT 10;
+[결과]
++---------------------+-------------+-------------+
+| played_at           | member      | track       |
++---------------------+-------------+-------------+
+| 2024-08-03 10:00:00 | Chris Ng    | Deep Dive   |
+| 2024-08-03 08:20:00 | Yuseung Suh | Together    |
+| 2024-08-02 20:30:00 | Hana Lee    | Neon        |
+| 2024-08-02 08:00:00 | Yuseung Suh | Sunrise     |
+| 2024-08-01 23:00:00 | David Kim   | Moonlight   |
+| 2024-08-01 14:10:00 | Leo Jung    | Silence     |
+| 2024-07-31 18:00:00 | Mina Choi   | Drop It     |
+| 2024-07-30 23:00:00 | Tom Baker   | Breathe     |
+| 2024-07-30 09:10:00 | Sora Han    | Seoul Rain  |
+| 2024-07-30 08:03:00 | Yuseung Suh | Golden Hour |
++---------------------+-------------+-------------+
+(10 rows)
+
+----------------------------------------------------------------------
+-- Q7. (LEFT JOIN) 모든 회원과 그들이 만든 재생목록 (재생목록 없는 회원도 NULL로 표시)
+----------------------------------------------------------------------
+[SQL]
+SELECT m.name AS member, p.name AS playlist
+FROM member m
+LEFT JOIN playlist p ON m.id = p.member_id
+ORDER BY m.name;
+[결과]
++-------------+---------------+
+| member      | playlist      |
++-------------+---------------+
+| Bomi Seo    | None          |
+| Chris Ng    | Favorites     |
+| David Kim   | Chill         |
+| Hana Lee    | Party         |
+| Leo Jung    | Study         |
+| Mina Choi   | Workout       |
+| Sora Han    | Drive         |
+| Tom Baker   | Sleep         |
+| Yuna Park   | Rainy Day     |
+| Yuseung Suh | Focus         |
+| Yuseung Suh | Morning Boost |
++-------------+---------------+
+(11 rows)
+
+----------------------------------------------------------------------
+-- Q8. (LEFT JOIN + 집계) 앨범별 수록곡 수 (곡이 없는 앨범도 0으로 표시)
+----------------------------------------------------------------------
+[SQL]
+SELECT al.title AS album, COUNT(t.id) AS track_count
+FROM album al
+LEFT JOIN track t ON al.id = t.album_id
+GROUP BY al.id, al.title
+ORDER BY track_count DESC, al.title;
+[결과]
++---------------+-------------+
+| album         | track_count |
++---------------+-------------+
+| First Light   | 3           |
+| Beat Machine  | 2           |
+| Harmony       | 2           |
+| Night Drive   | 2           |
+| Quiet Room    | 2           |
+| Seoul Nights  | 2           |
+| Valley Echoes | 2           |
+| Deep Beat     | 1           |
+| Fresh Mint    | 1           |
+| Moonlight     | 1           |
+| Old River     | 1           |
+| Second Light  | 1           |
++---------------+-------------+
+(12 rows)
+
+----------------------------------------------------------------------
+-- Q9. 회원별 총 재생 횟수 (COUNT + GROUP BY, 많이 들은 순)
+----------------------------------------------------------------------
+[SQL]
+SELECT m.name AS member, COUNT(ph.id) AS play_count
+FROM member m
+INNER JOIN play_history ph ON m.id = ph.member_id
+GROUP BY m.id, m.name
+ORDER BY play_count DESC;
+[결과]
++-------------+------------+
+| member      | play_count |
++-------------+------------+
+| Yuseung Suh | 8          |
+| Mina Choi   | 4          |
+| David Kim   | 4          |
+| Leo Jung    | 4          |
+| Sora Han    | 3          |
+| Hana Lee    | 2          |
+| Tom Baker   | 2          |
+| Chris Ng    | 2          |
+| Yuna Park   | 1          |
++-------------+------------+
+(9 rows)
+
+----------------------------------------------------------------------
+-- Q10. 곡별 재생 횟수 TOP 5 (가장 인기 있는 곡 랭킹)
+----------------------------------------------------------------------
+[SQL]
+SELECT t.title AS track, COUNT(ph.id) AS plays
+FROM track t
+INNER JOIN play_history ph ON t.id = ph.track_id
+GROUP BY t.id, t.title
+ORDER BY plays DESC
+LIMIT 5;
+[결과]
++-------------+-------+
+| track       | plays |
++-------------+-------+
+| Sunrise     | 5     |
+| Drop It     | 3     |
+| Moonlight   | 3     |
+| Golden Hour | 2     |
+| Highway     | 2     |
++-------------+-------+
+(5 rows)
+
+----------------------------------------------------------------------
+-- Q11. 앨범별 총 재생시간 합계와 평균 (SUM, AVG + GROUP BY)
+----------------------------------------------------------------------
+[SQL]
+SELECT al.title AS album,
+       COUNT(t.id)        AS tracks,
+       SUM(t.duration_sec) AS total_sec,
+       ROUND(AVG(t.duration_sec), 1) AS avg_sec
+FROM album al
+INNER JOIN track t ON al.id = t.album_id
+GROUP BY al.id, al.title
+ORDER BY total_sec DESC;
+[결과]
++---------------+--------+-----------+---------+
+| album         | tracks | total_sec | avg_sec |
++---------------+--------+-----------+---------+
+| First Light   | 3      | 618       | 206.0   |
+| Valley Echoes | 2      | 519       | 259.5   |
+| Night Drive   | 2      | 495       | 247.5   |
+| Quiet Room    | 2      | 474       | 237.0   |
+| Seoul Nights  | 2      | 452       | 226.0   |
+| Harmony       | 2      | 423       | 211.5   |
+| Beat Machine  | 2      | 365       | 182.5   |
+| Moonlight     | 1      | 277       | 277.0   |
+| Old River     | 1      | 260       | 260.0   |
+| Deep Beat     | 1      | 248       | 248.0   |
+| Second Light  | 1      | 205       | 205.0   |
+| Fresh Mint    | 1      | 198       | 198.0   |
++---------------+--------+-----------+---------+
+(12 rows)
+
+----------------------------------------------------------------------
+-- Q12. 장르별 앨범 수 (COUNT + GROUP BY, 2개 이상인 장르만: HAVING)
+----------------------------------------------------------------------
+[SQL]
+SELECT g.name AS genre, COUNT(al.id) AS album_count
+FROM genre g
+INNER JOIN album al ON g.id = al.genre_id
+GROUP BY g.id, g.name
+HAVING COUNT(al.id) >= 2
+ORDER BY album_count DESC;
+[결과]
++------------+-------------+
+| genre      | album_count |
++------------+-------------+
+| K-Pop      | 3           |
+| Electronic | 2           |
++------------+-------------+
+(2 rows)
+
+----------------------------------------------------------------------
+-- Q13. 한 번도 재생된 적 없는 곡 찾기 (서브쿼리: NOT IN)
+----------------------------------------------------------------------
+[SQL]
+SELECT id, title
+FROM track
+WHERE id NOT IN (SELECT DISTINCT track_id FROM play_history)
+ORDER BY id;
+[결과]
++----+-------------+
+| id | title       |
++----+-------------+
+| 3  | First Light |
+| 15 | Late Night  |
+| 18 | Mint Tea    |
+| 19 | Second Sun  |
++----+-------------+
+(4 rows)
+
+----------------------------------------------------------------------
+-- Q14. 전체 곡 평균 재생시간보다 긴 곡 (서브쿼리: 스칼라 비교)
+----------------------------------------------------------------------
+[SQL]
+SELECT title, duration_sec
+FROM track
+WHERE duration_sec > (SELECT AVG(duration_sec) FROM track)
+ORDER BY duration_sec DESC;
+[결과]
++------------+--------------+
+| title      | duration_sec |
++------------+--------------+
+| Moonlight  | 277          |
+| Mountain   | 268          |
+| Old River  | 260          |
+| Neon       | 255          |
+| Echo       | 251          |
+| Deep Dive  | 248          |
+| Breathe    | 244          |
+| Highway    | 240          |
+| Seoul Rain | 233          |
+| Silence    | 230          |
++------------+--------------+
+(10 rows)
+
+----------------------------------------------------------------------
+-- Q15. (UPDATE) 2번 회원을 free -> premium 요금제로 변경
+----------------------------------------------------------------------
+[SQL]
+UPDATE member
+SET plan = 'premium'
+WHERE id = 2;
+[결과]
+1 row(s) affected.
+확인: (2, 'Mina Choi', 'premium')
+
+----------------------------------------------------------------------
+-- Q16. (DELETE) 2024-07-21 이전의 오래된 재생 기록 삭제
+----------------------------------------------------------------------
+[SQL]
+DELETE FROM play_history
+WHERE played_at < '2024-07-21 00:00:00';
+[결과]
+2 row(s) affected.
+확인: 남은 play_history = 28행
+[SQL]
+EXPLAIN QUERY PLAN
+SELECT * FROM play_history WHERE played_at >= '2024-07-28 00:00:00';
+[결과]
+  3 | 0 | 204 | SEARCH play_history USING INDEX idx_play_history_played_at (played_at>?)
+→ detail에 'USING INDEX idx_play_history_played_at'가 보이면 인덱스가 쓰인 것
